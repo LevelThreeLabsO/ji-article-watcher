@@ -64,11 +64,12 @@ def clean(text):
 
 def todays_kickoff():
     today = datetime.datetime.now(ET).date().isoformat()
-    posts = get_json(f"{API}?search=daily%20kickoff&per_page=10"
+    # Category 5 = "Daily Kickoff". Don't rely on the slug: editors sometimes
+    # drop the "daily-kickoff-" prefix (e.g. 2026-12-03).
+    posts = get_json(f"{API}?categories=5&orderby=date&per_page=5"
                      "&_fields=id,date,link,title,content")
     for p in posts:
-        slug = p["link"].rstrip("/").rsplit("/", 1)[-1]
-        if slug.startswith("daily-kickoff-") and p["date"].startswith(today):
+        if p["date"].startswith(today) and "dk-news" in p["content"]["rendered"]:
             return p
     return None
 
